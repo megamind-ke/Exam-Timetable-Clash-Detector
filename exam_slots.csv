@@ -1,0 +1,11 @@
+unit,start,end,room,day
+maths,08:00,09:00,A,Monday
+phyc,10:00,11:00,B,Tuesday
+chem,10:00,13:00,B,Monday
+geo,08:00,11:00,D,Monday
+comp,06:45,09:45,E,Tuesday
+eng,10:00,10:45,F,Wednesday
+bio,10:00,10:55,G,Friday
+kiswahili,12:00,13:00,A,Thursday
+aviation technology,12:00,16:00,C,Friday
+poetry,11:00,12:00,A,Monday
