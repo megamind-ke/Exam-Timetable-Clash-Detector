@@ -7,21 +7,22 @@ with open(file_location/"exam_slots.csv","r",encoding = "utf-8-sig",newline="")a
     reader = csv.DictReader(file)
     for row in reader:
         exam_slots.append(row)
-    def room_clash():
-        for i, exam_A in enumerate(exam_slots):
-            for j in range(i + 1, len(exam_slots)):
-                exam_B = exam_slots[j]
-                clashing = False
-                if exam_A["room"] == exam_B["room"]:
-                    exam_A_start = ((int(exam_A["start"].split(":")[0])) * 60) + (int(exam_A["start"].split(":")[1]))
-                    exam_A_end = ((int(exam_A["end"].split(":")[0])) * 60) + (int(exam_A["end"].split(":")[1]))
-                    exam_B_start = ((int(exam_B["start"].split(":")[0])) * 60) + (int(exam_B["start"].split(":")[1]))
-                    exam_B_end = ((int(exam_B["end"].split(":")[0])) * 60) + (int(exam_B["end"].split(":")[1]))
-                    if exam_A_start < exam_B_end and exam_B_start < exam_A_end:
-                        clashing = True
-                    if clashing:
-                        print("Clashing Exams!")
-                        print(exam_A, "-", exam_B, ":Clashing schedule!")
+def room_clash():
+    for i, exam_A in enumerate(exam_slots):
+        for j in range(i + 1, len(exam_slots)):
+            exam_B = exam_slots[j]
+            clashing = False
+            if (exam_A["room"] == exam_B["room"]
+                and exam_A["day"].lower() == exam_B["day"].lower()):
+                exam_A_start = ((int(exam_A["start"].split(":")[0])) * 60) + (int(exam_A["start"].split(":")[1]))
+                exam_A_end = ((int(exam_A["end"].split(":")[0])) * 60) + (int(exam_A["end"].split(":")[1]))
+                exam_B_start = ((int(exam_B["start"].split(":")[0])) * 60) + (int(exam_B["start"].split(":")[1]))
+                exam_B_end = ((int(exam_B["end"].split(":")[0])) * 60) + (int(exam_B["end"].split(":")[1]))
+                if exam_A_start < exam_B_end and exam_B_start < exam_A_end:
+                    clashing = True
+                if clashing:
+                    print("Clashing Exams!")
+                    print(exam_A, "-", exam_B, ":Clashing schedule!")
 exam_slots = []
 with open(file_location/"exam_slots.csv","r",encoding = "utf-8-sig",newline="")as file:
     reader = csv.DictReader(file)
@@ -89,6 +90,11 @@ def clashes():
 def register_students():
     name = input("enter student name: ").lower()
     units_input = input("Enter units seperated by commas: ")
+    invalid_units = [u for u in unit if u.lower() not in valid_units]
+    if invalid_units:
+        print("Unknown units:", invalid_units)
+        print("Student registration cancelled.")
+        return
     units = [unit.strip()
              for unit in units_input.replace(";",",").split(",")
              if unit.strip()]
@@ -104,21 +110,29 @@ def register_students():
     })
     print(students)
 def register_exams():
-    unit = input("Enter unit: ").lower()
-    start = input("Enter Start time: ")
-    end = input("Enter End time: ")
-    room = input("Enter room: ")
-    with open("exam_slots.csv","a",newline="")as file:
+    unit = input("Enter unit: ").strip().lower()
+    if unit not in valid_units:
+        print("Unknown unit! Examination not added.")
+        return
+    day = input("Enter exam day: ").strip().lower()
+    start = input("Enter start time: ")
+    end = input("Enter end time: ")
+    room = input("Enter room: ").strip()
+
+    with open(file_location / "exam_slots.csv",
+              "a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        writer.writerow([unit,start,end,room])
-    print("Examination Added Successfully!")
+        writer.writerow([unit, day, start, end, room])
+
+    print("Examination added successfully!")
+
     exam_slots.append({
-        "unit":unit,
-        "start":start,
-        "end":end,
-        "room":room
+        "unit": unit,
+        "day": day,
+        "start": start,
+        "end": end,
+        "room": room
     })
-    print(exam_slots)
 def check_room_capacity():
     rooms = {}
     with open(file_location/"rooms.csv","r",newline="")as file:
@@ -127,21 +141,22 @@ def check_room_capacity():
             rooms[row["room"]] = int(row["capacity"])
     print("\nROOM CAPACITY REPORT")
     for exam in exam_slots:
-        count = 0
+        registered_students = set()
         for student in students:
-            student_units = [
-                unit.strip().lower()
-                for unit in student["units"].split(";")
-            ]
-            if exam["unit"].lower() in student_units:
-                count += 1
+           student_units = [               
+               unit.strip().lower()
+               for unit in student["units"].split(";")
+               ] 
+           if exam["unit"].lower() in student_units:
+              registered_students.add(student["name"].strip().lower())
+        count = len(registered_students)
         room = exam["room"]
         if room not in rooms:
             print(room,":Unknown room")
             continue
         capacity = rooms[room]
         if count > capacity:
-            print(exam["unit"],"-",room,
+            print(exam["unit"],"-",room,  
                   "OVER CAPACITY! by", count-capacity)
         else:
             print(exam["unit"],"-",room,
@@ -159,3 +174,4 @@ elif main_menu == "5":
     check_room_capacity()
 else:
     print("Screen closed!-invalid input")
+
