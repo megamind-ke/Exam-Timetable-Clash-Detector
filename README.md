@@ -23,12 +23,16 @@ Matplotlib for data visualisation.
 INPUT FILES
 
 students.csv- Contains student names and registered units.
+
 exam_slots.csv- Contains examinations units, days, times and allocated rooms
+
 rooms.csv- Contain room names and their maximum capacities
+
 units.csv- Contains the list of approved exam units
 
-NAIN SYSTEN FEATURES-
-Student Clash Detection.
+MAIN SYSTEN FEATURES
+
+Student Clash Detection-
 Identifies Student  registered for two or more examinations that overlap on the same day
 
 Room Clash detection-
@@ -46,10 +50,11 @@ Checks registered units against the approved units list and rejects unknown unit
 Data Management-
 Uses CSV files to store and retrieve student registrations and examination information.
 
-EXPECTED OUTPUTS-
-Student examination clash reports.
-Room scheduling conflict reports.
-Room Capacity reports.
+EXPECTED OUTPUTS
+
+Student examination clash reports,
+Room scheduling conflict reports,
+Room Capacity reports,
 Unit Clash frequency summaries.
 
 
