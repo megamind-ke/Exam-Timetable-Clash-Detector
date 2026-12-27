@@ -1,0 +1,467 @@
+
+\documentclass[12pt,a4paper]{report}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    showstringspaces=false
+}
+
+\begin{document}
+
+% TITLE PAGE
+\begin{titlepage}
+    \centering
+
+    {\Large UNIVERSITY OF NAIROBI}\\[0.5cm]
+    {\large FACULTY OF ENGINEERING}\\[0.5cm]
+    {\large DEPARTMENT OF ELECTRICAL AND ELECTRONIC ENGINEERING}\\[2cm]
+
+    {\Huge\bfseries EXAM TIMETABLE CLASH DETECTOR}\\[1.5cm]
+
+    {\Large FEE 3131 -- MODULE 4}\\[0.5cm]
+    {\large Individual Mini-Project}\\[2cm]
+
+    \begin{flushleft}
+    \textbf{Student Name:} Abednego Wabuke\\[0.4cm]
+    \textbf{Registration Number:}FEE3/7195/2026\\[0.4cm]
+    \textbf{Course:} Electrical and Electronic Engineering\\[0.4cm]
+    \textbf{Lecturer:} Dr. DAVIES SEGERA\\[0.4cm]
+    \textbf{Submission Date:} 12/26/2026
+    \end{flushleft}
+
+    \vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% INTRODUCTION
+\chapter{Introduction}
+
+Exam timetables need to be arranged carefully to avoid problems during examinations. 
+A student may be registered for two units whose examinations are scheduled at the 
+same time. Also, two examinations may be allocated to the same room at overlapping 
+times.
+This project involves developing a Python program that checks an examination 
+timetable for these problems. The program reads information from CSV files and 
+uses it to identify clashes between examinations and students.
+It also checks whether the number of students registered for a unit exceeds the 
+capacity of the room allocated to that examination.
+
+% PROBLEM STATEMENT
+\chapter{Problem Statement}
+
+Preparing an examination timetable involves handling many students, units, 
+examination times and rooms. Checking all these details manually can take a lot 
+of time and may lead to errors.
+The main problem addressed by this project is identifying examination scheduling 
+conflicts. These include students having overlapping examinations and different 
+examinations being allocated to the same room at overlapping times.
+The program is intended to make these checks easier by processing the information 
+stored in CSV files.
+
+% OBJECTIVES
+\chapter{Objectives}
+
+The main objectives of the project are:
+
+\begin{itemize}
+    \item To identify students who have two examinations scheduled at overlapping times.
+    \item To identify examinations allocated to the same room at overlapping times.
+    \item To identify units that appear most frequently in student clashes.
+    \item To allow new student registrations to be added to a CSV file.
+    \item To allow new examination records to be added to the timetable.
+    \item To compare the number of registered students with the capacity of an examination room.
+    \item To reject unit names that are not included in the valid units list.
+\end{itemize}
+
+% SCOPE
+\chapter{Scope of the Project}
+
+The program uses CSV files to store the information required for checking the 
+examination timetable.
+
+The main files used are:
+
+\begin{itemize}
+    \item \texttt{students.csv}: Stores student names and the units they are registered for.
+    \item \texttt{exam\_slots.csv}: Stores examination units, days, starting times, ending times and rooms.
+    \item \texttt{units.csv}: Contains the list of valid units.
+    \item \texttt{rooms.csv}: Stores room names and their capacities.
+\end{itemize}
+
+The program is operated through a menu in the terminal. The user selects the 
+operation they want to perform.
+
+% INPUTS AND OUTPUTS
+\chapter{Inputs and Outputs}
+
+\section{Inputs}
+
+The program reads information from the CSV files. The main inputs include:
+
+\begin{itemize}
+    \item Student names.
+    \item Units registered by each student.
+    \item Examination days.
+    \item Examination starting and ending times.
+    \item Examination room names.
+    \item Room capacities.
+    \item Valid unit names.
+\end{itemize}
+
+The program also allows the user to enter new student and examination records 
+through the terminal.
+
+\section{Outputs}
+
+The program displays the following information:
+
+\begin{itemize}
+    \item Examination room clashes.
+    \item Student examination clashes.
+    \item Students affected by each clash.
+    \item Units with the highest number of recorded clashes.
+    \item Room capacity reports showing whether a room is within capacity or over capacity.
+    \item Messages when an invalid unit or room is entered.
+\end{itemize}
+
+% DESIGN
+\chapter{System Design and Working Principle}
+
+\section{Reading the CSV Files}
+
+The program uses Python's \texttt{csv} module to read the stored information. 
+The data is loaded into lists so that it can be accessed and compared during 
+the different checks.
+
+The \texttt{Path} class from the \texttt{pathlib} module is used to locate the 
+CSV files in the same directory as the Python program.
+
+\section{Checking Examination Time Overlaps}
+
+The program converts examination times into minutes. This makes it easier to 
+compare two examination periods.
+
+For example, 09:30 is converted as follows:
+
+\[
+(9 \times 60) + 30 = 570 \text{ minutes}
+\]
+
+Two examinations overlap if the starting time of either examination is before 
+the ending time of the other examination.
+
+The condition used is:
+
+\[
+A_{\text{start}} < B_{\text{end}}
+\]
+
+and
+
+\[
+B_{\text{start}} < A_{\text{end}}
+\]
+
+Both conditions must be true for the examinations to overlap.
+
+The program also checks the examination day. Therefore, examinations scheduled 
+on different days are not treated as overlapping.
+
+\section{Checking Room Clashes}
+
+For room clashes, the program compares examination records to find examinations 
+that use the same room on the same day.
+
+If their examination periods overlap, the program reports a room clash.
+
+The program compares each examination with the examinations that come after it 
+in the list. This avoids comparing the same pair twice.
+
+\section{Checking Student Clashes}
+
+The program goes through the examination records and compares their units.
+
+For every overlapping pair of examinations, it checks the units registered 
+by each student.
+
+The student's units are separated using the semicolon character before the 
+comparison is made.
+
+If a student is registered for both units, their name is added to the list 
+of affected students.
+
+\section{Finding Units with the Most Clashes}
+
+The program collects the units involved in student clashes.
+
+Python's \texttt{Counter} class is used to count how many times each unit appears 
+in the clash records.
+
+The program then displays the units in order of their frequency.
+
+\section{Checking Room Capacity}
+
+The room capacity function reads room names and their capacities from 
+\texttt{rooms.csv}.
+
+For each examination, the program checks the students registered for that unit. 
+A set is used to keep unique student names so that the same name is not counted 
+more than once for that examination.
+
+The number of registered students is then compared with the room capacity.
+
+If the number of students is greater than the room capacity, the program reports 
+that the room is over capacity. Otherwise, it reports that the room is within capacity.
+
+\section{Registering Students and Examinations}
+
+The program allows the user to add new students and their registered units.
+
+The entered units are separated, cleaned and checked against the valid units 
+stored in \texttt{units.csv}. Duplicate unit entries are removed before the 
+student record is saved.
+
+The examination registration function allows the user to enter the unit, day, 
+starting time, ending time and room. The new examination record is appended 
+to the examination CSV file.
+
+% IMPLEMENTATION
+\chapter{Implementation}
+
+The program was developed using Python.
+
+The main Python modules and features used include:
+
+\begin{itemize}
+    \item \texttt{csv}: Used to read and write CSV files.
+    \item \texttt{pathlib}: Used to locate files.
+    \item \texttt{collections.Counter}: Used to count the units involved in clashes.
+    \item Lists: Used to store examination and student records.
+    \item Sets: Used to store valid units and avoid duplicate student names during capacity checks.
+    \item Loops: Used to compare examination records and process student information.
+    \item Conditional statements: Used to decide whether a clash or capacity problem exists.
+\end{itemize}
+
+The program uses a menu that allows the user to select an operation:
+
+\begin{enumerate}
+    \item Check room clashes.
+    \item Check student examination clashes.
+    \item Register students.
+    \item Register examinations.
+    \item Check room capacity.
+\end{enumerate}
+
+% TESTING
+\chapter{Testing and Validation}
+
+Testing is important because it helps to confirm whether the program produces 
+the expected results for different inputs.
+
+The following test cases can be used to check the main functions of the program.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{|p{0.7cm}|p{4cm}|p{4cm}|p{3cm}|}
+\hline
+\textbf{No.} & \textbf{Test} & \textbf{Expected Result} & \textbf{Actual Result} \\
+\hline
+1 & Two examinations in the same room with overlapping times on the same day. 
+& A room clash should be reported. 
+& Room clash detected. \\
+\hline
+2 & Two examinations in the same room but on different days. 
+& No room clash should be reported. 
+& No room clash detected. \\
+\hline
+3 & A student registered for two units with overlapping examinations. 
+& The student should be identified. 
+& Student clash detected. \\
+\hline
+4 & A student registered for two units with no overlapping examination times. 
+& No student clash should be reported. 
+& No student clash detected. \\
+\hline
+5 & Number of students exceeds room capacity. 
+& The room should be reported as over capacity. 
+& Room overcapacity reported. \\
+\hline
+6 & A student enters a unit not in the valid units file. 
+& The registration should be rejected. 
+& Registration rejected. \\
+\hline
+7 & A room name is not found in the rooms file. 
+& The program should report an unknown room. 
+& Unknown room reported. \\
+\hline
+\end{tabular}
+\caption{Test cases for the examination timetable program}
+\end{table}
+
+\section{Hand-Worked Examples}
+
+\subsection{Example 1: Examination Time Overlap}
+
+Consider two examinations:
+
+\begin{itemize}
+    \item Examination A: 09:00 to 11:00.
+    \item Examination B: 10:00 to 12:00.
+\end{itemize}
+
+Converting the times into minutes:
+
+\[
+A_{\text{start}} = 9 \times 60 = 540
+\]
+
+\[
+A_{\text{end}} = 11 \times 60 = 660
+\]
+
+\[
+B_{\text{start}} = 10 \times 60 = 600
+\]
+
+\[
+B_{\text{end}} = 12 \times 60 = 720
+\]
+
+Checking the overlap conditions:
+
+\[
+540 < 720 \quad \text{True}
+\]
+
+\[
+600 < 660 \quad \text{True}
+\]
+
+Both conditions are true. Therefore, the examinations overlap.
+
+\subsection{Example 2: Room Capacity}
+
+Suppose a room has a capacity of 40 students and 45 unique students are 
+registered for an examination.
+
+The number of students exceeding the capacity is:
+
+\[
+45 - 40 = 5
+\]
+
+Therefore, the room is over capacity by 5 students.
+
+% FEE CONNECTION
+\chapter{Connection to FEE 3131 and Ethics}
+
+This project uses programming concepts such as data processing, decision-making 
+and file handling to solve a practical scheduling problem.
+
+The use of CSV files makes it possible to store and process information in a 
+structured way. Loops and conditional statements are used to compare records 
+and identify scheduling problems.
+
+The project also relates to engineering problem-solving because it uses a 
+program to identify possible errors in an organised system.
+
+\section{Ethical Considerations}
+
+Student registration information is personal information. It should be handled 
+carefully and only used for the intended purpose.
+
+For this project, synthetic student information can be used during testing. 
+Real student information should not be shared or used without proper permission.
+
+The program should also produce correct results because incorrect clash reports 
+could affect examination planning.
+
+% LIMITATIONS
+\chapter{Limitations and Possible Improvements}
+
+Although the program performs several timetable checks, there are areas that 
+can be improved.
+
+\begin{itemize}
+    \item A graphical interface could be added to make the program easier to use.
+    \item A plot could be added to show the number of clashes in different examination slots.
+    \item The program could generate a separate results file instead of displaying all results only in the terminal.
+    \item Student identification numbers could be used instead of names to distinguish students with similar names.
+    \item More input validation could be added for examination dates and time formats.
+\end{itemize}
+
+These improvements could make the program more reliable and easier to use.
+
+% CONCLUSION
+\chapter{Conclusion}
+
+The project involved developing a Python program for checking examination 
+timetable clashes.
+
+The program reads student, examination, unit and room information from CSV files. 
+It checks for overlapping examinations, identifies affected students, finds 
+units that appear most frequently in student clashes and checks room capacities.
+
+It also allows new student and examination records to be entered through the 
+terminal.
+
+Through this project, I gained experience in using Python for file handling, 
+working with lists and sets, using loops and conditional statements, and solving 
+a practical problem through programming.
+
+% AI USE
+\chapter{Use of AI Assistance}
+
+AI assistance was used during the development of this project to help explain 
+programming concepts, understand errors, discuss possible approaches to solving 
+problems and support the preparation of the project documentation.
+
+The program was developed and tested through the student's own work, with 
+assistance being used as a learning and debugging aid.
+
+% REFERENCES
+\begin{thebibliography}{9}
+
+\bibitem{python}
+Python Software Foundation.
+\textit{Python Documentation}.
+Available at: \url{https://docs.python.org/3/}
+
+\bibitem{csv}
+Python Software Foundation.
+\textit{CSV File Reading and Writing}.
+Available at: \url{https://docs.python.org/3/library/csv.html}
+
+\end{thebibliography}
+
+\end{document}
